@@ -28,6 +28,7 @@ Codex Desktop's `--open-project` argument.
 - Two independent desktop instances from one installed Codex package
 - Separate login state, configuration, project state, caches, and history
 - Custom display names and storage paths
+- Optional proxy override for the isolated instance only
 - Folder context-menu entries for both instances
 - Desktop shortcuts for both instances
 - No duplication of the large application installation
@@ -64,6 +65,7 @@ The default installation creates:
 | Default Codex home | `%USERPROFILE%\.codex` |
 | Isolated Codex home | `%USERPROFILE%\.codex-official` |
 | Isolated Electron data | `%LOCALAPPDATA%\CodexDesktopIsolator\official-user-data` |
+| Isolated proxy | Direct by default; configurable with `-IsolatedProxyUrl` |
 | Default menu label | `Open with Codex DeepSeek` |
 | Isolated menu label | `Open with Codex Official` |
 
@@ -80,6 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 `
   -DefaultCodexHome "$env:USERPROFILE\.codex" `
   -IsolatedCodexHome "$env:USERPROFILE\.codex-plus" `
   -IsolatedUserData "$env:LOCALAPPDATA\CodexDesktopIsolator\plus-user-data" `
+  -IsolatedProxyUrl "http://127.0.0.1:10809" `
   -DefaultLabel "Open with Codex (DeepSeek)" `
   -IsolatedLabel "Open with Codex Plus" `
   -DefaultShortcutName "Codex DeepSeek.lnk" `
@@ -93,6 +96,34 @@ To install only the program files:
 ```
 
 Running the installer again updates the installed scripts and registrations.
+
+### Per-instance proxy
+
+Some networks require a local HTTP proxy for `chatgpt.com`, while the default
+provider should remain direct. Configure the proxy only for the isolated
+instance:
+
+```powershell
+.\Install.ps1 -IsolatedProxyUrl "http://127.0.0.1:10809"
+```
+
+The launcher injects these variables into the isolated process tree only:
+
+```text
+HTTP_PROXY, HTTPS_PROXY, ALL_PROXY
+http_proxy, https_proxy, all_proxy
+NO_PROXY=localhost,127.0.0.1,::1
+no_proxy=localhost,127.0.0.1,::1
+```
+
+The proxy URL must match the HTTP proxy exposed by your proxy client. A local
+SOCKS-only port is not sufficient unless the client also exposes an HTTP proxy
+or Codex is configured to use the SOCKS URL directly. The default instance
+keeps its existing environment and is not routed through this override.
+
+After changing the setting, fully quit and reopen the isolated instance so the
+new process inherits the environment. The proxy client's own routing rules
+still decide which remote destinations use a proxy node.
 
 ## Use
 

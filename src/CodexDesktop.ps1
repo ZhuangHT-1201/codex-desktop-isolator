@@ -35,6 +35,7 @@ try {
             -Workspace $Workspace `
             -CodexHome $settings.isolatedCodexHome `
             -ElectronUserData $settings.isolatedElectronUserData `
+            -ProxyUrl $settings.isolatedProxyUrl `
             -LogPath $logPath
     }
 }

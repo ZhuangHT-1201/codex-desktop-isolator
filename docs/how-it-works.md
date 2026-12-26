@@ -43,6 +43,12 @@ CODEX_HOME=%USERPROFILE%\.codex
 and `CODEX_ELECTRON_USER_DATA_PATH` is removed from its environment. This keeps
 the normal single-instance behavior of the default profile.
 
+When `-IsolatedProxyUrl` is configured, the isolated child process also gets
+uppercase and lowercase `HTTP_PROXY`, `HTTPS_PROXY`, and `ALL_PROXY` variables,
+plus `NO_PROXY` exclusions for loopback addresses. The default child never gets
+these overrides. This makes proxy routing a property of the isolated process
+tree instead of a global Windows or application setting.
+
 ## Opening a folder
 
 When a workspace path is supplied, the launcher verifies that it is an existing
@@ -97,5 +103,7 @@ The following behavior was verified on Windows 11 with Codex Desktop
   authentication copied from the default profile.
 - `--open-project` registers the chosen directory in the isolated profile.
 - Both custom verbs appear at the top of the expanded folder context menu.
+- The isolated process tree can use a local HTTP proxy while the default
+  process remains direct.
 
 The desktop runtime may change these internal behaviors in a future release.

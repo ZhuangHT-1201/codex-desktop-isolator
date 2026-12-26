@@ -10,6 +10,8 @@ param(
         Join-Path $env:LOCALAPPDATA 'CodexDesktopIsolator\official-user-data'
     ),
 
+    [string]$IsolatedProxyUrl = '',
+
     [string]$DefaultLabel = 'Open with Codex DeepSeek',
 
     [string]$IsolatedLabel = 'Open with Codex Official',
@@ -74,6 +76,7 @@ if ($PSCmdlet.ShouldProcess($InstallDir, 'Install Codex Desktop Isolator files')
         defaultCodexHome           = $DefaultCodexHome
         isolatedCodexHome          = $IsolatedCodexHome
         isolatedElectronUserData   = $IsolatedUserData
+        isolatedProxyUrl           = $IsolatedProxyUrl
         defaultLabel               = $DefaultLabel
         isolatedLabel              = $IsolatedLabel
         defaultShortcutName        = $DefaultShortcutName
@@ -176,6 +179,11 @@ Write-Host "  Program files:    $InstallDir"
 Write-Host "  Default home:     $DefaultCodexHome"
 Write-Host "  Isolated home:    $IsolatedCodexHome"
 Write-Host "  Isolated app data: $IsolatedUserData"
+if ([string]::IsNullOrWhiteSpace($IsolatedProxyUrl)) {
+    Write-Host '  Isolated proxy:   direct (no proxy override)'
+} else {
+    Write-Host "  Isolated proxy:   $IsolatedProxyUrl"
+}
 Write-Host "  Detected package: OpenAI.Codex $($package.Version)"
 Write-Host ''
 Write-Host 'Start the isolated instance once and sign in there.'

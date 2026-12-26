@@ -78,6 +78,12 @@ function Invoke-CodexDesktopInstance {
 
         [AllowNull()]
         [AllowEmptyString()]
+        [string]$ProxyUrl,
+
+        [string]$NoProxy = 'localhost,127.0.0.1,::1',
+
+        [AllowNull()]
+        [AllowEmptyString()]
         [string]$LogPath
     )
 
@@ -130,6 +136,24 @@ function Invoke-CodexDesktopInstance {
         )
     }
 
+    if (-not [string]::IsNullOrWhiteSpace($ProxyUrl)) {
+        $proxyValue = ConvertTo-SingleQuotedLiteral -Value $ProxyUrl
+        $noProxyValue = ConvertTo-SingleQuotedLiteral -Value $NoProxy
+        foreach ($name in @(
+            'HTTP_PROXY'
+            'HTTPS_PROXY'
+            'ALL_PROXY'
+            'http_proxy'
+            'https_proxy'
+            'all_proxy'
+        )) {
+            $lines.Add("`$env:$name = '$proxyValue'")
+        }
+        foreach ($name in @('NO_PROXY', 'no_proxy')) {
+            $lines.Add("`$env:$name = '$noProxyValue'")
+        }
+    }
+
     $startLine = "Start-Process -FilePath '" +
         (ConvertTo-SingleQuotedLiteral -Value $package.AppExe) + "'"
     if (-not [string]::IsNullOrEmpty($launchArguments)) {
@@ -155,8 +179,14 @@ function Invoke-CodexDesktopInstance {
         } else {
             ''
         }
+        $proxyDetail = if ([string]::IsNullOrWhiteSpace($ProxyUrl)) {
+            ''
+        } else {
+            " proxy=$ProxyUrl"
+        }
         Add-Content -LiteralPath $LogPath -Value (
-            '{0:o} launched mode={1}{2}' -f (Get-Date), $mode, $detail
+            '{0:o} launched mode={1}{2}{3}' -f
+                (Get-Date), $mode, $detail, $proxyDetail
         )
     }
 }
